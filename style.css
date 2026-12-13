@@ -147,7 +147,7 @@ h3 { font-weight: 600; font-size: 1.15rem; }
 /* ---------- Showcase ---------- */
 .showcase { padding-top: 130px; }
 .blades { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 26px; }
-.blade-track { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px; max-width: 100%; }
+.blade-track { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px; max-width: 100%; }
 .blade-track::-webkit-scrollbar { display: none; }
 .blade {
   background: none; border: 0; color: var(--dim); font: inherit; font-weight: 300; font-size: 1.15rem;

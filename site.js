@@ -37,7 +37,10 @@
     index = (i + shots.length) % shots.length;
     const [key, label, text] = shots[index];
     track.querySelectorAll(".blade").forEach((b, j) => b.setAttribute("aria-selected", String(j === index)));
-    track.children[index].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    // Center the selected tab by scrolling only the tab strip sideways.
+    // (scrollIntoView would also scroll the page back to the tour.)
+    const tab = track.children[index];
+    track.scrollTo({ left: tab.offsetLeft - (track.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
     img.classList.add("swap");
     setTimeout(() => {
       img.src = `screenshots/${key}.webp`;
@@ -45,7 +48,7 @@
       caption.textContent = text;
       img.classList.remove("swap");
     }, 220);
-    if (auto) restartProgress();
+    if (auto && visible) restartProgress();
   }
   function restartProgress() {
     progress.classList.remove("run"); void progress.offsetWidth; progress.classList.add("run");
@@ -56,11 +59,14 @@
   document.querySelectorAll(".glyph-btn").forEach(b =>
     b.addEventListener("click", () => { stopAuto(); show(index + Number(b.dataset.step)); }));
 
-  // Start the tour only once it scrolls into view.
+  // Run the slideshow only while the tour is on screen; pause it otherwise.
   const stage = document.querySelector(".showcase");
-  let started = false;
+  let started = false, visible = false;
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !started) { started = true; show(0); }
+    visible = e.isIntersecting;
+    if (visible && !started) { started = true; show(0); }
+    else if (visible && auto) restartProgress();
+    else { clearTimeout(timer); progress.classList.remove("run"); }
   }, { threshold: .35 }).observe(stage);
   // Fill the caption right away in case the tour hasn't started.
   caption.textContent = shots[0][2];
